@@ -8,6 +8,7 @@ from asistente_ventas.modelos import (
     MensajeEntrada,
     ModeloValidado,
     NuevoProducto,
+    EstadoPedido,
     Pedido,
     Producto,
     SolicitudPedidoIA,
@@ -163,6 +164,31 @@ def test_pedido_de_negocio_acepta_cliente_e_items_sin_total():
 
     assert len(pedido.items) == 1
     assert not hasattr(pedido, "total")
+    assert pedido.estado is EstadoPedido.pendiente
+
+
+@pytest.mark.parametrize("estado", list(EstadoPedido))
+def test_pedido_acepta_estados_definidos_en_el_modelo(estado):
+    pedido = Pedido(
+        producto_id=1,
+        cantidad=1,
+        cliente_id="test:1",
+        items=[{"producto_id": 1, "sku": "TEST-CABLE", "cantidad": 1}],
+        estado=estado,
+    )
+
+    assert pedido.estado is estado
+
+
+def test_pedido_rechaza_estado_no_definido_en_el_modelo():
+    with pytest.raises(ValidationError):
+        Pedido(
+            producto_id=1,
+            cantidad=1,
+            cliente_id="test:1",
+            items=[{"producto_id": 1, "sku": "TEST-CABLE", "cantidad": 1}],
+            estado="en_proceso",
+        )
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -47,9 +48,16 @@ class ItemPedido(ModeloValidado):
     cantidad: int = Field(ge=1, le=50, strict=True)
 
 
+class EstadoPedido(str, Enum):
+    pendiente = "pendiente"
+    confirmado = "confirmado"
+    cancelado = "cancelado"
+
+
 class Pedido(ModeloValidado):
     cliente_id: TextoNoVacio
     items: list[ItemPedido] = Field(min_length=1)
+    estado: EstadoPedido = EstadoPedido.pendiente
 
 
 class SolicitudPedidoIA(ModeloValidado):
